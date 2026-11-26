@@ -184,10 +184,20 @@ function rabbit(x,y,t){
   p('#967761',[2,-10],[1,-22],[3,-25],[5,-23],[5,-12]);
   o('#373d3e',4,-6,1,1);l('#dec4a1',2,-2,6,-2);rect('#675050',x+7,y-2+(sin(t)>0?1:0));
 }
-function archer(t){
-  const x=98,y=403,{p,l,o}=local(x,y);
+function archer(t,x=98,y=403,stride=null,projectile=true){
+  const {p,l,o}=local(x,y);
   const skin='#bd805d',sun='#e4a474',outline='#363841',hair='#3f3035',shirt='#326660';
-  oval('#8b8160',x-1,y+1,28,4);
+  if(projectile)oval('#8b8160',x-1,y+1,28,4);
+  if(stride !== null){
+    for(const side of [-1,1]){
+      const foot=side*(6+stride*11), lift=Math.max(0,side*stride)*3;
+      const knee=side*5+stride*side*7+2;
+      p(side<0?'#3a3e49':'#484954',[side*7-5,-43],[side*7+5,-43],[knee+5,-23],[foot+3,-9-lift],[foot-4,-9-lift],[knee-4,-24]);
+      l('#62616a',side*7-2,-40,knee-2,-25,2);
+      p('#79523f',[foot-5,-16-lift],[foot+4,-16-lift],[foot+3,-5-lift],[foot+10,-3-lift],[foot+10,-lift],[foot-6,-lift]);
+      l('#b7895c',foot-5,-15-lift,foot+3,-15-lift,2);l('#423b3d',foot-6,-lift,foot+10,-lift);
+    }
+  }else{
   // Far leg, near leg and separate welt/heel pixels.
   p('#3a3e49',[-5,-46],[7,-46],[12,-31],[16,-21],[21,-8],[15,-7],[8,-20],[0,-29],[-6,-35]);
   p('#575561',[3,-42],[8,-41],[13,-27],[17,-20],[13,-21],[7,-29]);
@@ -197,6 +207,7 @@ function archer(t){
   p('#64616a',[-10,-42],[-3,-41],[-10,-28],[-17,-22],[-15,-30]);
   p('#785240',[-21,-18],[-13,-17],[-17,-6],[-16,-4],[-13,-2],[-13,1],[-29,1],[-29,-3],[-23,-6]);
   l('#bd8b5b',-21,-16,-14,-15,2);l(outline,-29,1,-13,1);l('#a57651',-27,-3,-21,-5,2);
+  }
   p('#254e50',[-12,-75],[-1,-78],[10,-74],[14,-68],[8,-58],[6,-51],[10,-42],[-1,-40],[-8,-42],[-17,-40],[-16,-49],[-13,-56],[-17,-65]);
   p(shirt,[-12,-73],[-5,-75],[6,-73],[10,-67],[4,-58],[2,-51],[6,-45],[-5,-44],[-14,-46],[-12,-58],[-16,-66]);
   p('#538779',[-10,-73],[-4,-75],[2,-72],[-5,-68],[-7,-60],[-10,-60]);l('#89a38a',-11,-70,-6,-72);
@@ -216,6 +227,18 @@ function archer(t){
   p('#993f44',[-7,-76],[-16,-76],[-24,-81+flutter],[-30,-81+flutter],[-37,-78+flutter],[-32,-85+flutter],[-25,-87+flutter],[-16,-82]);
   p('#d6654d',[-12,-79],[-21,-84+flutter],[-29,-86+flutter],[-37,-82+flutter],[-32,-88+flutter],[-24,-89+flutter],[-14,-84]);
   p('#bb4e43',[-9,-82],[-3,-79],[5,-80],[8,-77],[2,-73],[-7,-75],[-12,-79]);l('#ef8660',-9,-80,-3,-77,2);
+  if(stride !== null){
+    const swing=stride*4;
+    p(shirt,[-12,-73],[-5,-71],[-7+swing,-59],[-13+swing,-58],[-16,-64]);
+    l('#87a18b',-13+swing,-60,-7+swing,-61,2);
+    p(skin,[-13+swing,-58],[-7+swing,-59],[-5+swing,-46],[-8+swing,-43],[-12+swing,-46]);
+    p(shirt,[5,-73],[12,-71],[16,-60],[10,-58],[6,-63]);l('#91a18a',10,-59,16,-61,2);
+    p(sun,[11,-58],[16,-60],[23-swing,-51],[21-swing,-47],[16,-50]);
+    const bow=[[11,-71],[20,-63],[25,-52],[25,-42],[20,-30],[13,-24]];
+    for(let i=1;i<bow.length;i++)l('#b68a5b',bow[i-1][0]-swing,bow[i-1][1],bow[i][0]-swing,bow[i][1],2);
+    l('#d5c7a4',11-swing,-71,13-swing,-24);
+    return;
+  }
   // The bow hand is fixed. The drawing hand follows the arrow on the draw and recoils on release.
   p(shirt,[5,-73],[12,-75],[22,-73],[22,-67],[12,-66],[6,-67]);
   p('#8d9e86',[19,-74],[24,-73],[24,-66],[19,-66]);
@@ -233,6 +256,7 @@ function archer(t){
   const nock=phase<1.45?hand+1:42;
   l('#d2c6a3',41,-99,nock,-73);l('#d2c6a3',nock,-73,40,-44);
   rect('#71513f',x+50,y-77,4,9);o(sun,49,-72,4,3);
+  if(!projectile && phase>=1.45)return;
   const travel=phase<1.45?hand:Math.min(299,2+(phase-1.45)*660);
   const ax=x+travel,ay=y-73;
   if(phase>1.45 && travel<299){
@@ -340,6 +364,9 @@ function compose(){
   oval('#66503e',tx+3,ty+2,14,23);oval('#c6a167',tx,ty,14,23);oval('#ad7754',tx,ty,11,18);
   oval('#dec493',tx,ty,9,15);oval('#ac6255',tx,ty,6,10);oval('#e0bd88',tx,ty,3,5);
   for(let i=0;i<45;i++){let a=between(0,6.28);rect('#d4b67a',tx+cos(a)*13,ty+sin(a)*21,1,2);}
+  underbrush();
+}
+function underbrush(){
   for(const [x,y,s] of [[8,453,1.4],[34,452,.95],[72,465,1.1],[141,471,.8],[315,473,1.1],[423,450,.95],[456,437,1.1],[479,421,1.1]])fern(x,y,s);
   for(const [x,y,w,h,a] of [[-4,465,47,28,0],[46,478,49,22,0],[108,487,49,19,0],[196,481,36,12,0],[324,486,53,19,0],[423,483,60,27,0],[480,459,50,34,1]])leaves(x,y,w,h,a);
 }
@@ -389,4 +416,5 @@ function update(){cancelAnimationFrame(raf);last=0;frame(time);motion.textConten
 motion.onclick=()=>{playing=!playing;update();};
 grid.onclick=()=>{showGrid=!showGrid;grid.setAttribute('aria-pressed',String(showGrid));frame(time);};
 update();
+
 
