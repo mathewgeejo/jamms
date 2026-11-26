@@ -1,19 +1,11 @@
-﻿// Optional art export. Requires Node, playwright-core and Chrome. The game runs entirely in Godot.
-const {chromium}=require('playwright-core');
-const fs=require('fs'),path=require('path');
-const {pathToFileURL}=require('node:url');
-const projectRoot=path.resolve(__dirname,'..');
-(async()=>{
-const b=await chromium.launch({channel:'chrome'});try{
-const p=await b.newPage({reducedMotion:'reduce'});await p.goto(pathToFileURL(path.join(projectRoot,'index.html')).href);
-const assets=await p.evaluate(()=>{
-  const files={};
+function createPondArt(){
+  const previousContext=g;
+  glints.length=0;
   function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
   // Capture the foreground separately so the player can pass behind the ferns.
   const ground=canvas(864,480),front=canvas(864,480),original=canvas(480,480);
-  let paintForeground=underbrush;
-  underbrush=()=>{const old=g;g=front.getContext('2d');g.save();g.translate(192,0);paintForeground();g.restore();g=old;};
-  seed=0x24ac2;g=original.getContext('2d');compose();underbrush=paintForeground;
+  const paintForeground=()=>{const old=g;g=front.getContext('2d');g.save();g.translate(192,0);underbrush();g.restore();g=old;};
+  seed=0x24ac2;g=original.getContext('2d');compose(paintForeground);
   g=ground.getContext('2d');g.translate(192,0);
   const grass=['#264746','#33574a','#406348','#52734c','#648451','#79935b','#8a9e61'];
   for(const side of [-1,1]){
@@ -42,14 +34,14 @@ const assets=await p.evaluate(()=>{
   }
   g.drawImage(original,0,0);
   for(const x of [0,480]){leaves(x,35,31,22,x===480);fern(x,170,.7);fern(x,316,.72);}
-  files.land=ground.toDataURL();files.foreground=front.toDataURL();
+
   const player=canvas(128*8,128*3);g=player.getContext('2d');
   for(let i=0;i<8;i++){
     archer(i*.16,44+i*128,116,0,false);
     archer(i*.21,44+i*128,244-Math.round(Math.abs(sin(i*Math.PI/4))*2),sin(i*Math.PI/4),false);
     archer([0,.14,.31,.49,.66,1.4,1.47,1.67][i],44+i*128,372,null,false);
   }
-  files.scout=player.toDataURL();
+
   const wildlife=canvas(112*12,80*6);g=wildlife.getContext('2d');
   for(let i=0;i<12;i++){
     const x=i*112+28, theta=i*Math.PI/6;
@@ -57,9 +49,6 @@ const assets=await p.evaluate(()=>{
     rabbit(x,224,theta);bird(x,304,1.25,theta/7);
     koi(x,384,1,theta/2,1);koi(x,464,.76,theta/2,-1);
   }
-  files.wildlife=wildlife.toDataURL();return files;
-});
-for(const [name,url] of Object.entries(assets))fs.writeFileSync(path.join(projectRoot,'godot','art',name+'.png'),Buffer.from(url.split(',')[1],'base64'));
-}finally{await b.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
-
+  g=previousContext;
+  return {land:ground,foreground:front,scout:player,wildlife};
+}

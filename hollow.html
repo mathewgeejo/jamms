@@ -1,0 +1,21 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kingfisher Hollow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19332f;color:#fff1cd;font:14px system-ui,sans-serif}
+main{position:fixed;inset:0;overflow:hidden}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;outline:none}
+footer{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+.hint,button,#notice{background:#152628e8;color:#fff2d4;border:1px solid #92a38b;border-radius:5px}
+.hint{margin:0;padding:7px 12px;font-size:13px}button{pointer-events:auto;cursor:pointer;min-height:38px;padding:7px 12px;font:inherit;touch-action:none}button:focus-visible{outline:3px solid #ffc475}
+.touch{display:none}#notice{position:absolute;top:15px;left:50%;transform:translateX(-50%);padding:10px}
+@media(pointer:coarse){.hint{display:none}.touch{display:grid;gap:3px;grid-template-columns:repeat(3,42px)}.touch button{min-height:42px;user-select:none}.up{grid-column:2}.left{grid-column:1}.actions{display:flex;flex-direction:column;gap:8px}.actions .touch{display:block}}
+</style></head>
+<body><main><canvas id="game" tabindex="0" aria-label="Kingfisher Hollow. Move with WASD or arrow keys. Press Space to shoot."></canvas>
+<footer><p class="hint">WASD or arrows · Move &nbsp; Space · Shoot</p>
+<div class="touch" aria-label="Movement"><button class="up" data-key="ArrowUp" aria-label="Up">↑</button><button class="left" data-key="ArrowLeft" aria-label="Left">←</button><button data-key="ArrowDown" aria-label="Down">↓</button><button data-key="ArrowRight" aria-label="Right">→</button></div>
+<div class="actions"><button class="touch" id="shoot">Shoot</button><button id="fullscreen">Fullscreen</button></div></footer>
+<p id="notice" role="status" hidden></p></main>
+<script src="vendor/three.min.js"></script><script src="pond.js"></script><script src="pond-art.js"></script><script src="game.js"></script>
+</body></html>
