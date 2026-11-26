@@ -1,0 +1,17 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kingfisher Hollow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#10191d;color:#f0e7cd;font-family:Georgia,serif}
+main{width:min(96vw,86svh,880px);padding:14px 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-weight:normal;letter-spacing:-.045em;font-size:clamp(24px,4vh,40px);margin:0 0 9px}
+header span,button{font:12px Consolas,monospace}header span{color:#b0c7b8}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;box-shadow:0 0 0 1px #40534d}
+footer{margin-top:9px}button{color:inherit;background:#19292b;border:1px solid #465a55;border-radius:4px;padding:7px 11px;cursor:pointer}button:focus-visible{outline:2px solid #f4c67a}
+</style>
+</head><body><main><header><h1>Kingfisher Hollow</h1><span>10 × 10 tiles</span></header>
+<canvas width="480" height="480" aria-label="Pixel-art fantasy pond with a waterfall, drinking deer, darting birds, and a female scout shooting at a straw target."></canvas>
+<footer><button id="motion" type="button">Pause motion</button><button id="grid" type="button" aria-pressed="false">Tile grid</button></footer></main>
+<script src="pond.js"></script></body></html>
