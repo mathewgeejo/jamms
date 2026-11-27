@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const app=document.querySelector('#app'),key='thirteenth-bell.chapter.v1',$=id=>document.getElementById(id);
 const fresh=()=>({version:1,phase:'creator',name:'',appearance:freshAppearance(),met:[],seed:crypto.getRandomValues(new Uint32Array(1))[0],scores:[],offers:null,level:1,xp:0,points:0,nodes:[],floor:1,outcomes:[],rescues:[],assist:0});
 let save=fresh(),storageIssue='',dispose=()=>{};
@@ -13,7 +13,10 @@ function creator(){
  function fields(){
  const parent=$('fields');parent.replaceChildren();
  if(tab==='Illustration'){const hint=document.createElement('p');hint.textContent='Preview an outfit on your student.';parent.append(hint);const row=document.createElement('div');row.className='row';parent.append(row);
- for(const [label,kit] of [['Campus cardigan',{Style:0,Top:3,Bottom:2,Shoes:1,Dye:0,Fringe:0,Back:1,Accessory:5}],['Night hunter',{Style:1,Top:3,Bottom:1,Shoes:2,Dye:1,Fringe:1,Back:2,Accessory:4}],['Remove outfit',{Top:0,Bottom:0,Shoes:0,Bag:0,Accessory:0}]])button(label,()=>{Object.assign(save.appearance,kit);persist();fields();last=-100;},row);}
+ for(const [label,kit] of [['Campus cardigan',{Style:0,Top:3,Bottom:2,Shoes:1,Dye:0,Fringe:0,Back:1,Accessory:5}],['Night hunter',{Style:1,Top:3,Bottom:1,Shoes:2,Dye:1,Fringe:1,Back:2,Accessory:4}],['Remove outfit',{Top:0,Bottom:0,Shoes:0,Bag:0,Accessory:0}]]){
+   const b=button(label,()=>{Object.assign(save.appearance,kit);persist();fields();last=-100;},row);
+   if(kit.Style!==undefined){const art=document.createElement('canvas');drawBust(art,{...save.appearance,...kit});b.prepend(art);b.className='lookCard';b.setAttribute('aria-pressed',String(save.appearance.Top===kit.Top&&save.appearance.Style===kit.Style&&save.appearance.Accessory===kit.Accessory));}
+ }}
  for(const [k,options] of Object.entries(studentGroups[tab])){
  const line=document.createElement('label'),name=document.createElement('span');name.textContent=k.replace('-',' ');line.append(name);
  const control=document.createElement(typeof options==='number'?'input':'select');
@@ -28,5 +31,5 @@ function creator(){
  raf=requestAnimationFrame(preview);dispose=()=>cancelAnimationFrame(raf);
  $('enroll').onclick=()=>{save.name=save.name.trim();if(!save.name){$('studentName').focus();$('msg').textContent='Enter a student name.';return;}save.phase='campus';persist();campus();};
 }
-function route(){if(save.phase==='creator')creator();else if(save.phase==='campus')campus();else if(save.phase==='exam')exam();else if(save.phase==='offers')offers();else if(save.phase==='floor')enterFloor();else missionHub();}
+function route(){if(save.phase==='creator')creator();else if((save.phase==='campus'||save.phase==='defense'))campus();else if(save.phase==='exam')exam();else if(save.phase==='offers')offers();else if(save.phase==='floor')enterFloor();else missionHub();}
 route();

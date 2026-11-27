@@ -31,14 +31,14 @@ function cityArt(breach=false,tower=false){
  if(breach){for(let i=0;i<34;i++){const x=(i*131)%625,y=171+i*37%110;box('#56545b',x,y,4+i%8,3);box('#c1977b',x+1,y-1,4,1);}box('#363841',463,120,43,30);label('TRIAGE',278,183,'#843734');}
  return c;
 }
-function stage(background,update){
+function stage(background,update,follow){
  const display=$('city'),renderer=new THREE.WebGLRenderer({canvas:display,antialias:false});renderer.setSize(640,360,false);
  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-320,320,180,-180,.1,10);camera.position.z=3;
  const dynamic=surface(640,360),ctx=dynamic.getContext('2d');ctx.imageSmoothingEnabled=false;
  const textures=[],meshes=[];
  for(const [i,image] of [background,dynamic].entries()){
   const t=new THREE.CanvasTexture(image);t.colorSpace=THREE.SRGBColorSpace;t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(640,360),new THREE.MeshBasicMaterial({map:t,transparent:!!i}));mesh.position.z=i*.1;scene.add(mesh);textures.push(t);meshes.push(mesh);
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(image.width,image.height),new THREE.MeshBasicMaterial({map:t,transparent:!!i}));mesh.position.set((image.width-640)/2,(360-image.height)/2,i*.1);scene.add(mesh);textures.push(t);meshes.push(mesh);
  }
  const held=new Set();let last=0,raf;
  const keydown=e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft'].includes(e.code)){if(e.target.tagName!=='BUTTON')e.preventDefault();held.add(e.code);}};
@@ -46,10 +46,14 @@ function stage(background,update){
  addEventListener('keydown',keydown);addEventListener('keyup',up);addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
  for(const b of document.querySelectorAll('[data-move]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(b.dataset.move);};b.onlostpointercapture=()=>held.delete(b.dataset.move);}
  let live=true;
- function paint(now){if(!live)return;const dt=!document.hidden&&last?Math.min(.08,(now-last)/1000):0;last=now;ctx.clearRect(0,0,640,360);update(ctx,dt,held,now/1000);if(!live)return;textures[1].needsUpdate=true;renderer.render(scene,camera);raf=requestAnimationFrame(paint);}
+ function paint(now){if(!live)return;const dt=!document.hidden&&last?Math.min(.08,(now-last)/1000):0;last=now;
+ const ox=follow?Math.round(Math.max(0,Math.min(background.width-640,follow.x-320))):0,oy=follow?Math.round(Math.max(0,Math.min(background.height-360,follow.y-180))):0;
+ camera.position.set(ox,-oy,3);meshes[1].position.set(ox,-oy,.1);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,640,360);ctx.translate(-ox,-oy);
+ update(ctx,dt,held,now/1000,ox,oy);if(!live)return;textures[1].needsUpdate=true;renderer.render(scene,camera);raf=requestAnimationFrame(paint);}
+
  raf=requestAnimationFrame(paint);
  dispose=()=>{live=false;cancelAnimationFrame(raf);removeEventListener('keydown',keydown);removeEventListener('keyup',up);removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);meshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});textures.forEach(t=>t.dispose());renderer.dispose();renderer.forceContextLoss();};
 }
 const padHTML='<div class="row pad"><button data-move="KeyA">←</button><button data-move="KeyW">↑</button><button data-move="KeyS">↓</button><button data-move="KeyD">→</button></div>';
-function moveUnit(u,keys,dt,speed=90){const dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));if(dx||dy){const n=Math.hypot(dx,dy);u.x=Math.max(13,Math.min(627,u.x+dx/n*dt*speed));u.y=Math.max(177,Math.min(346,u.y+dy/n*dt*speed));u.view=dx?'Side':dy<0?'Back':'Front';if(dx)u.flip=dx<0;return true;}return false;}
+function moveUnit(u,keys,dt,speed=90,free=null){const dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));if(dx||dy){const n=Math.hypot(dx,dy);const x=u.x+dx/n*dt*speed,y=u.y+dy/n*dt*speed;if(free){if(free(x,u.y))u.x=x;if(free(u.x,y))u.y=y;}else{u.x=Math.max(13,Math.min(627,x));u.y=Math.max(177,Math.min(346,y));}u.view=dx?'Side':dy<0?'Back':'Front';if(dx)u.flip=dx<0;return true;}return false;}
 function actor(ctx,u,t,pose){if(!u.sprite)u.sprite=surface(96,128);const f=Math.floor(t*8);if(u.last!==f||u.pose!==pose||u.oldView!==u.view){drawStudent(u.sprite,u.a,u.view,pose,f*.76);Object.assign(u,{last:f,pose,oldView:u.view});}ctx.save();ctx.translate(Math.round(u.x),Math.round(u.y));if(u.view==='Side'&&u.flip)ctx.scale(-1,1);ctx.drawImage(u.sprite,-21,-55,42,56);ctx.restore();}
